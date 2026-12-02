@@ -2,7 +2,7 @@
 
 A FastAPI calculator app with PostgreSQL-backed registration, JWT login, and Playwright browser tests.
 
-[GitHub repository](https://github.com/hrief/module13_is601) · [Docker Hub repository configured by default](https://hub.docker.com/r/hrief/module13_is601)
+[GitHub repository](https://github.com/hrief/module13_is601) · [Docker Hub repository](https://hub.docker.com/r/holden988/is601-module-13)
 
 ## Run the front end
 
@@ -53,4 +53,4 @@ Use `tests/e2e/test_auth_pages.py` to run just the authentication browser tests.
 
 Pushes and pull requests targeting main run the unit, integration, and Playwright suites against a PostgreSQL container. After the tests and Trivy image scan pass, pushes to main publish `latest` and the commit SHA tag for amd64 and arm64.
 
-Configure the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` GitHub Actions secrets with Docker Hub push access. The workflow defaults to `hrief/module13_is601`. Set the `DOCKERHUB_IMAGE` GitHub Actions variable if your Docker Hub namespace or repository differs.
+Configure the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` GitHub Actions secrets with Docker Hub push access. The workflow publishes to `holden988/is601-module-13` by default. Set the `DOCKERHUB_IMAGE` GitHub Actions variable to override the target.

@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     env:
-      DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'hrief/module13_is601' }}
+      DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'holden988/is601-module-13' }}
     steps:
       - uses: actions/checkout@v4
       
