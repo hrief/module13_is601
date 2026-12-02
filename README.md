@@ -22,7 +22,7 @@ The registration form posts JSON to `/register` and displays a success message a
 
 ## Run Playwright tests
 
-Use Python 3.10 and run these commands from the repository root with Docker running:
+Use Python 3.11 and run these commands from the repository root with Docker running:
 
 ```sh
 docker compose up -d --wait db
