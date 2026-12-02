@@ -58,9 +58,9 @@ jobs:
       - name: Enforce image vulnerability policy
         shell: bash
         run: |
-          findings="$(jq -r '[.Results[]?.Vulnerabilities[]?] |
-            group_by([.PkgName, .InstalledVersion]) |
-            map("\(.[0].PkgName) \(.[0].InstalledVersion) -> \(map(.FixedVersion) | unique | join(", "))") |
+          findings="$(jq -r '[.Results[]? | .Target as $target | .Vulnerabilities[]? | . + {target: $target}] |
+            group_by([.PkgName, .InstalledVersion, .target]) |
+            map("\(.[0].PkgName) \(.[0].InstalledVersion) -> \(map(.FixedVersion) | unique | join(", ")) in \(.[0].target)") |
             join("; ")' trivy-report.json)"
           if [[ -n "$findings" ]]; then
             echo "::error::Trivy found $findings"
