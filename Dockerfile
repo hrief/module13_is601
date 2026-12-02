@@ -12,16 +12,15 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends curl && \
     rm -rf /var/lib/apt/lists/*
 
-# Upgrade pip and essential Python tools
-RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel
-
 # Create non-root user
 RUN groupadd -r appgroup && \
     useradd -r -g appgroup appuser
 
 # Copy dependencies and install them
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel && \
+    python -m pip install --no-cache-dir -r requirements.txt && \
+    python -m pip uninstall -y pip
 
 # Copy application code
 COPY app ./app
