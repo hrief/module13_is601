@@ -16,10 +16,23 @@ jobs:
           python-version: '3.10'
           cache: pip
       
-      - name: Install dependencies
+      - name: Install Python dependencies
+        shell: bash
         run: |
-          python -m pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
+          if ! python -m pip install -r requirements.txt 2> >(tee pip-errors.log >&2); then
+            message="$(tail -n 15 pip-errors.log | grep '^ERROR:' | head -n 1)"
+            echo "::error::${message:-Python dependency installation failed}"
+            exit 1
+          fi
+
+      - name: Install Chromium and browser dependencies
+        shell: bash
+        run: |
+          if ! python -m playwright install --with-deps chromium 2>&1 | tee playwright-install.log; then
+            message="$(grep -E '^(E:|Error:|Failed to |Error while )' playwright-install.log | tail -n 3 | paste -sd ' ' -)"
+            echo "::error::${message:-Playwright Chromium installation failed}"
+            exit 1
+          fi
       
       - name: Start PostgreSQL and run tests
         shell: bash
