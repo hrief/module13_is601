@@ -58,12 +58,12 @@ jobs:
       - name: Enforce image vulnerability policy
         shell: bash
         run: |
-          findings="$(jq -r '[.Results[]?.Vulnerabilities[]? |
-            "\(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) (\(.VulnerabilityID))"] | unique[]' trivy-report.json)"
+          findings="$(jq -r '[.Results[]?.Vulnerabilities[]?] |
+            group_by([.PkgName, .InstalledVersion]) |
+            map("\(.[0].PkgName) \(.[0].InstalledVersion) -> \(map(.FixedVersion) | unique | join(", "))") |
+            join("; ")' trivy-report.json)"
           if [[ -n "$findings" ]]; then
-            while IFS= read -r finding; do
-              echo "::error::Trivy found $finding"
-            done <<< "$findings"
+            echo "::error::Trivy found $findings"
             exit 1
           fi
   
