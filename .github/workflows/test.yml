@@ -49,10 +49,23 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: 'app:test'
-          format: 'table'
-          exit-code: '1'
+          format: 'json'
+          output: 'trivy-report.json'
+          exit-code: '0'
           ignore-unfixed: true
           severity: 'CRITICAL,HIGH'
+
+      - name: Enforce image vulnerability policy
+        shell: bash
+        run: |
+          findings="$(jq -r '[.Results[]?.Vulnerabilities[]? |
+            "\(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) (\(.VulnerabilityID))"] | unique[]' trivy-report.json)"
+          if [[ -n "$findings" ]]; then
+            while IFS= read -r finding; do
+              echo "::error::Trivy found $finding"
+            done <<< "$findings"
+            exit 1
+          fi
   
   deploy:
     needs: security
